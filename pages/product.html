@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#7047C6">
+  <title>Product — CAMPEESHO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="icon" href="../assets/images/logo.png" type="image/png">
+  <style>
+    .product-detail { max-width: 960px; margin: 0 auto; padding: 24px 0 100px; }
+    .product-gallery { border-radius: var(--radius-lg); overflow: hidden; background: var(--card); box-shadow: var(--shadow); aspect-ratio: 1; max-height: 480px; }
+    .product-gallery img { width: 100%; height: 100%; object-fit: cover; }
+    .product-detail-grid { display: grid; gap: 28px; }
+    @media (min-width: 768px) {
+      .product-detail-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+    }
+    .price-block { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 12px 0; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 20px; }
+    .meta-chip { background: var(--lavender); color: var(--primary); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+    .seller-card { display: flex; align-items: center; gap: 12px; padding: 16px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); margin: 20px 0; }
+    .seller-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--lavender); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary); }
+    .action-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .borrow-form { background: var(--card); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-top: 16px; display: none; }
+    .borrow-form.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <header class="top-nav">
+    <div class="container">
+      <a href="../index.html" class="nav-logo"><img src="../assets/images/logo.png" alt="CAMPEESHO" height="40"></a>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+        <a href="explore.html" class="btn btn-ghost btn-sm">← Back</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="product-detail" id="productDetail">
+        <div class="skeleton-card" style="max-width:400px;margin:40px auto;">
+          <div class="skeleton skeleton-img"></div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text short"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+    <a href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Explore</a>
+    <a href="sell.html" class="sell-btn" aria-label="Sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+    <a href="borrow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Borrow</a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script type="module">
+    import { getListing, renderProductCard } from '../js/modules/listings.js';
+    import { createOrder } from '../js/modules/orders.js';
+    import { requestBorrow } from '../js/modules/borrow.js';
+    import { toggleWishlist } from '../js/modules/wishlist.js';
+    import { formatPrice, timeAgo, initTheme, showToast, getInitials, SAMPLE_IMAGES } from '../js/modules/utils.js';
+    import { initAuth, getCurrentUser } from '../js/modules/auth.js';
+
+    initTheme();
+    initAuth();
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const container = document.getElementById('productDetail');
+
+    function demoProduct(id) {
+      const demos = [
+        { id: 'demo-0', title: 'Engineering Mathematics Vol. 1', price: 350, category: 'books', condition: 'Good', images: [SAMPLE_IMAGES.books], sellerName: 'Aarav S.', description: 'Well maintained textbook. Notes included. Perfect for first-year engineering.', negotiable: true, universityName: 'University Alpha' },
+        { id: 'demo-1', title: 'Casio fx-991EX Calculator', price: 890, category: 'stationery', condition: 'Like New', images: [SAMPLE_IMAGES.stationery], sellerName: 'Priya M.', description: 'Barely used scientific calculator. All functions working.', negotiable: false, universityName: 'University Alpha' },
+        { id: 'demo-2', title: 'Wireless Earbuds (TWS)', price: 1200, category: 'electronics', condition: 'Good', images: [SAMPLE_IMAGES.electronics], sellerName: 'Rohan K.', description: 'Good bass, 20h battery case. Minor scuffs on case only.', negotiable: true, universityName: 'University Alpha' },
+      ];
+      return demos.find(d => d.id === id) || demos[0];
+    }
+
+    async function load() {
+      let product = null;
+      try {
+        if (id && !id.startsWith('demo-')) {
+          product = await getListing(id);
+        }
+      } catch (e) {
+        console.warn(e);
+      }
+      if (!product) product = demoProduct(id || 'demo-0');
+
+      const isBorrow = product.listingType === 'borrow' || product.pricePerDay != null;
+      const priceLabel = isBorrow
+        ? `${formatPrice(product.pricePerDay || product.price)} / day`
+        : formatPrice(product.price);
+
+      const img = product.images?.[0] || SAMPLE_IMAGES.others;
+
+      container.innerHTML = `
+        <div class="product-detail-grid page-enter">
+          <div class="product-gallery">
+            <img src="${img}" alt="${product.title}">
+          </div>
+          <div>
+            <h1 style="font-size:1.5rem;margin-bottom:4px;">${product.title}</h1>
+            <div class="price-block">${priceLabel}${product.negotiable ? ' <span style="font-size:0.9rem;font-weight:600;color:var(--text-muted);">(Negotiable)</span>' : ''}</div>
+            <div class="meta-row">
+              <span class="meta-chip">${product.condition || 'Good'}</span>
+              <span class="meta-chip">${product.category || 'others'}</span>
+              ${isBorrow ? `<span class="meta-chip">Borrow · ${product.minDays || 1}–${product.maxDays || 30} days</span>` : '<span class="meta-chip">For Sale</span>'}
+            </div>
+            <p style="color:var(--text-muted);line-height:1.6;margin-bottom:16px;">${product.description || 'No description provided.'}</p>
+            <div class="seller-card">
+              <div class="seller-avatar">${getInitials(product.sellerName)}</div>
+              <div>
+                <div style="font-weight:700;">${product.sellerName || 'Seller'}</div>
+                <div class="text-muted" style="font-size:0.85rem;">${product.universityName || 'Campus'}</div>
+              </div>
+            </div>
+            <div class="action-row">
+              ${isBorrow ? `
+                <button class="btn btn-primary" id="borrowBtn">Request to Borrow</button>
+              ` : `
+                <button class="btn btn-primary" id="buyBtn">I'm Interested (Buy)</button>
+              `}
+              <button class="btn btn-outline-primary" id="wishBtn">♡ Wishlist</button>
+            </div>
+            <div class="borrow-form" id="borrowForm">
+              <h3 style="margin-bottom:12px;">Borrow Request</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Start Date</label>
+                  <input type="date" id="startDate" required>
+                </div>
+                <div class="form-group">
+                  <label>End Date</label>
+                  <input type="date" id="endDate" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Message (optional)</label>
+                <textarea id="borrowMsg" rows="2" placeholder="When can you meet on campus?"></textarea>
+              </div>
+              <button class="btn btn-primary btn-block" id="submitBorrow">Send Request</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('wishBtn')?.addEventListener('click', async () => {
+        try { await toggleWishlist(product.id); } catch (e) { showToast(e.message, 'error'); }
+      });
+
+      document.getElementById('buyBtn')?.addEventListener('click', async () => {
+        if (!getCurrentUser()) {
+          showToast('Please login to continue', 'warning');
+          location.href = 'auth/login.html';
+          return;
+        }
+        try {
+          await createOrder(product.id, { message: 'Interested in buying. Can we meet on campus?' });
+          showToast('Interest sent! Seller will contact you for campus handover.', 'success');
+        } catch (e) {
+          showToast(e.message || 'Could not place order', 'error');
+        }
+      });
+
+      document.getElementById('borrowBtn')?.addEventListener('click', () => {
+        if (!getCurrentUser()) {
+          showToast('Please login to continue', 'warning');
+          location.href = 'auth/login.html';
+          return;
+        }
+        document.getElementById('borrowForm')?.classList.add('visible');
+      });
+
+      document.getElementById('submitBorrow')?.addEventListener('click', async () => {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const message = document.getElementById('borrowMsg').value;
+        if (!startDate || !endDate) {
+          showToast('Please select dates', 'warning');
+          return;
+        }
+        try {
+          await requestBorrow(product.id, { startDate, endDate, message });
+          showToast('Borrow request sent! Wait for the owner to respond.', 'success');
+          document.getElementById('borrowForm').classList.remove('visible');
+        } catch (e) {
+          showToast(e.message || 'Request failed', 'error');
+        }
+      });
+    }
+
+    load();
+  </script>
+</body>
+</html>

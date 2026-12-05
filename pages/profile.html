@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — CAMPEESHO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="icon" href="../assets/images/logo.png" type="image/png">
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  <header class="top-nav">
+    <div class="container">
+      <a href="../index.html" class="nav-logo"><img src="../assets/images/logo.png" alt="CAMPEESHO" height="40"></a>
+      <span style="margin-left:auto;font-weight:600;">My Account</span>
+    </div>
+  </header>
+  <main class="main-content">
+    <div class="container" style="padding-top:32px;max-width:480px;">
+      <div id="profileContent" class="text-center">
+        <div class="spinner spinner-lg" style="margin:40px auto;"></div>
+        <p class="text-muted">Loading...</p>
+      </div>
+    </div>
+  </main>
+  <nav class="bottom-nav">
+    <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+    <a href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Explore</a>
+    <a href="sell.html" class="sell-btn" aria-label="Sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+    <a href="borrow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Borrow</a>
+    <a href="profile.html" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </nav>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script type="module">
+    import { initAuth, getCurrentUser, getCurrentUserData, logout } from '../js/modules/auth.js';
+    import { getInitials, initTheme, showToast } from '../js/modules/utils.js';
+    initTheme();
+    initAuth((user, data) => {
+      const el = document.getElementById('profileContent');
+      if (!user || !data) {
+        el.innerHTML = `
+          <h2>You're not logged in</h2>
+          <p class="text-muted" style="margin:12px 0 24px;">Login to manage your listings, orders and wishlist.</p>
+          <a href="auth/login.html" class="btn btn-primary">Login</a>
+          <a href="auth/signup.html" class="btn btn-outline-primary" style="margin-left:8px;">Sign Up</a>
+        `;
+        return;
+      }
+      el.innerHTML = `
+        <div class="profile-avatar" style="width:80px;height:80px;font-size:1.6rem;margin:0 auto 16px;">${getInitials(data.fullName)}</div>
+        <h2>${data.fullName}</h2>
+        <p class="text-muted">${data.email}</p>
+        <p style="margin:8px 0 24px;"><span class="condition-tag">${data.universityName || 'Campus'}</span></p>
+        <div style="display:flex;flex-direction:column;gap:12px;text-align:left;">
+          <a href="#" class="btn btn-ghost" style="justify-content:flex-start;">My Listings</a>
+          <a href="#" class="btn btn-ghost" style="justify-content:flex-start;">My Orders</a>
+          <a href="#" class="btn btn-ghost" style="justify-content:flex-start;">Borrowing Requests</a>
+          <a href="wishlist.html" class="btn btn-ghost" style="justify-content:flex-start;">Wishlist</a>
+          <button class="btn btn-outline-primary" id="logoutBtn" style="margin-top:16px;">Logout</button>
+        </div>
+      `;
+      document.getElementById('logoutBtn')?.addEventListener('click', () => logout());
+    });
+  </script>
+</body>
+</html>

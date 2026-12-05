@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="CAMPEESHO — Your Campus. Your Marketplace. Buy, sell and borrow within your university.">
+  <meta name="theme-color" content="#7047C6">
+  <title>CAMPEESHO — Your Campus. Your Marketplace.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="icon" href="assets/images/logo.png" type="image/png">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <div class="container">
+      <a href="index.html" class="nav-logo" aria-label="CAMPEESHO Home">
+        <img src="assets/images/logo.png" alt="CAMPEESHO" height="40">
+      </a>
+
+      <div class="campus-badge" id="campusBadge">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span id="campusName">University Alpha</span>
+      </div>
+
+      <div class="search-wrapper">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="searchInput" placeholder="Search books, gadgets, clothes..." aria-label="Search products">
+      </div>
+
+      <nav class="desktop-nav" aria-label="Main">
+        <a href="index.html" class="active">Home</a>
+        <a href="pages/explore.html">Explore</a>
+        <a href="pages/buy.html">Buy</a>
+        <a href="pages/borrow.html">Borrow</a>
+        <a href="pages/sell.html">Sell</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        </button>
+
+        <a href="pages/wishlist.html" class="nav-icon-btn" aria-label="Wishlist">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="badge hidden" id="wishlistBadge">0</span>
+        </a>
+
+        <a href="pages/notifications.html" class="nav-icon-btn" aria-label="Notifications">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge hidden" id="notifBadge">0</span>
+        </a>
+
+        <div id="authArea">
+          <a href="pages/auth/login.html" class="btn btn-primary btn-sm" id="loginBtn">Login</a>
+          <button class="profile-btn hidden" id="profileBtn" aria-label="Profile menu">
+            <div class="profile-avatar" id="profileAvatar">U</div>
+            <span class="profile-name" id="profileName">User</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Hero Banner -->
+      <section class="hero reveal">
+        <div class="hero-content">
+          <h1>Your Campus.<br>Your Marketplace.</h1>
+          <p>Buy, sell & borrow everything you need — books, gadgets, clothes and more — right within your university community.</p>
+          <div class="hero-actions">
+            <a href="pages/explore.html" class="btn btn-secondary">Start Shopping</a>
+            <a href="pages/sell.html" class="btn btn-outline">Sell Something</a>
+          </div>
+        </div>
+        <svg class="hero-decoration float" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="80" stroke="white" stroke-width="2" stroke-dasharray="8 6"/>
+          <circle cx="100" cy="100" r="50" stroke="white" stroke-width="2"/>
+          <rect x="70" y="70" width="60" height="60" rx="12" stroke="white" stroke-width="2"/>
+        </svg>
+      </section>
+
+      <!-- Categories -->
+      <section class="section reveal">
+        <div class="section-title">
+          <h2>Browse Categories</h2>
+          <a href="pages/explore.html" class="view-all">View all →</a>
+        </div>
+        <div class="categories-grid stagger-children" id="categoriesGrid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Recently Added -->
+      <section class="section reveal">
+        <div class="section-title">
+          <h2>Recently Added</h2>
+          <a href="pages/explore.html?sort=newest" class="view-all">View all →</a>
+        </div>
+        <div class="products-grid" id="recentProducts">
+          <!-- Skeleton loaders -->
+          <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+          <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+          <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+          <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div></div>
+        </div>
+      </section>
+
+      <!-- Popular on Campus -->
+      <section class="section reveal">
+        <div class="section-title">
+          <h2>Popular on Your Campus</h2>
+          <a href="pages/explore.html?sort=popular" class="view-all">View all →</a>
+        </div>
+        <div class="products-grid" id="popularProducts"></div>
+      </section>
+
+      <!-- Best Deals -->
+      <section class="section reveal">
+        <div class="section-title">
+          <h2>Best Deals</h2>
+          <a href="pages/explore.html?filter=deals" class="view-all">View all →</a>
+        </div>
+        <div class="products-grid" id="dealsProducts"></div>
+      </section>
+
+      <!-- Buy & Sell / Borrow CTAs -->
+      <section class="section reveal">
+        <div style="display:grid;grid-template-columns:1fr;gap:16px;">
+          <div style="background:linear-gradient(135deg,#7047C6,#9B6DFF);border-radius:var(--radius-lg);padding:32px;color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div>
+              <h3 style="color:white;margin-bottom:8px;">Ready to sell?</h3>
+              <p style="opacity:0.9;margin:0;">List your unused items in under 2 minutes and reach students on your campus.</p>
+            </div>
+            <a href="pages/sell.html" class="btn btn-secondary">Sell Now</a>
+          </div>
+          <div style="background:linear-gradient(135deg,#FFB45B,#F09A3A);border-radius:var(--radius-lg);padding:32px;color:#252525;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+            <div>
+              <h3 style="margin-bottom:8px;">Need something temporarily?</h3>
+              <p style="opacity:0.85;margin:0;">Borrow textbooks, cameras, sports gear and more from fellow students.</p>
+            </div>
+            <a href="pages/borrow.html" class="btn btn-primary">Browse Borrow</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended -->
+      <section class="section reveal">
+        <div class="section-title">
+          <h2>Recommended for You</h2>
+        </div>
+        <div class="products-grid" id="recommendedProducts"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/images/logoo.png" alt="CAMPEESHO" height="36">
+          <p>Your Campus. Your Marketplace. Buy, sell and borrow within your trusted university community — safely and simply.</p>
+          <a href="DONATION_PAYMENT_LINK_HERE" class="donation-btn" target="_blank" rel="noopener">
+            💜 Support CAMPEESHO
+          </a>
+        </div>
+        <div>
+          <h4>Marketplace</h4>
+          <div class="footer-links">
+            <a href="pages/explore.html">Explore</a>
+            <a href="pages/buy.html">Buy</a>
+            <a href="pages/borrow.html">Borrow</a>
+            <a href="pages/sell.html">Sell</a>
+          </div>
+        </div>
+        <div>
+          <h4>Support</h4>
+          <div class="footer-links">
+            <a href="pages/faq.html">FAQ</a>
+            <a href="pages/contact.html">Contact Us</a>
+            <a href="pages/guidelines.html">Community Guidelines</a>
+            <a href="mailto:alsoshalabh@gmail.com">alsoshalabh@gmail.com</a>
+          </div>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <div class="footer-links">
+            <a href="pages/privacy.html">Privacy Policy</a>
+            <a href="pages/terms.html">Terms & Conditions</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 CAMPEESHO. Built for students, by students.</span>
+        <span>Offline payments only · Cash at Pickup / Campus Handover</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bottom Navigation (Mobile) -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <a href="index.html" class="active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </a>
+    <a href="pages/explore.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Explore
+    </a>
+    <a href="pages/sell.html" class="sell-btn" aria-label="Sell">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </a>
+    <a href="pages/borrow.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Borrow
+    </a>
+    <a href="pages/profile.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-storage-compat.js"></script>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

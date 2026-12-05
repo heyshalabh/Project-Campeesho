@@ -1,0 +1,16 @@
+[build]
+  publish = "."
+  # No build command needed — pure static site
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  # Only for SPA routes if you later convert; for multi-page keep as force=false or remove
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

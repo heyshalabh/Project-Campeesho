@@ -1,0 +1,204 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ========== HELPERS ==========
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isActiveUser() {
+      return isSignedIn() && userDoc().status == 'active';
+    }
+
+    function isStudent() {
+      return isActiveUser() && userDoc().role == 'student';
+    }
+
+    function isCampusAdmin() {
+      return isActiveUser() && userDoc().role == 'campus_admin';
+    }
+
+    function isSuperAdmin() {
+      return isActiveUser() && userDoc().role == 'super_admin';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function sameUniversity(uniId) {
+      return isSignedIn() && userDoc().universityId == uniId;
+    }
+
+    function isCampusAdminOf(uniId) {
+      return isCampusAdmin() && userDoc().universityId == uniId;
+    }
+
+    // ========== USERS ==========
+    match /users/{userId} {
+      // Anyone signed in can read basic public profile fields of same campus
+      // Full read only for self, campus admin of same uni, or super admin
+      allow read: if isSignedIn() && (
+        isOwner(userId) ||
+        isSuperAdmin() ||
+        (isCampusAdmin() && resource.data.universityId == userDoc().universityId) ||
+        (isStudent() && resource.data.universityId == userDoc().universityId)
+      );
+
+      // Create: only during registration (self)
+      allow create: if isSignedIn() && isOwner(userId) &&
+        request.resource.data.role in ['student', 'campus_admin_pending'] &&
+        request.resource.data.status in ['active', 'pending'];
+
+      // Update: self can update limited fields; admins can change status
+      allow update: if isSignedIn() && (
+        // Self: limited fields only — NEVER role or universityId
+        (isOwner(userId) && 
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['role', 'universityId', 'status', 'campusCode'])) ||
+        // Super Admin: anything
+        isSuperAdmin() ||
+        // Campus Admin: can suspend/reactivate students of their uni
+        (isCampusAdminOf(resource.data.universityId) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'updatedAt']))
+      );
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // ========== UNIVERSITIES ==========
+    match /universities/{uniId} {
+      allow read: if true; // Public read for campus code validation during signup
+
+      allow create: if isSuperAdmin();
+      allow update: if isSuperAdmin() || isCampusAdminOf(uniId);
+      allow delete: if isSuperAdmin();
+    }
+
+    // ========== CAMPUS ADMIN REQUESTS ==========
+    match /campusAdminRequests/{reqId} {
+      allow create: if isSignedIn() && 
+        request.resource.data.userId == request.auth.uid &&
+        request.resource.data.status == 'pending';
+
+      allow read: if isSuperAdmin() || 
+        (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow update: if isSuperAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    // ========== LISTINGS ==========
+    match /listings/{listingId} {
+      // Students of same campus can read active listings
+      allow read: if resource.data.status == 'active' && (
+        !isSignedIn() || // Public browse (optional — tighten if needed)
+        sameUniversity(resource.data.universityId) ||
+        isSuperAdmin() ||
+        isCampusAdminOf(resource.data.universityId) ||
+        isOwner(resource.data.sellerId)
+      );
+
+      allow create: if isStudent() &&
+        request.resource.data.sellerId == request.auth.uid &&
+        request.resource.data.universityId == userDoc().universityId &&
+        request.resource.data.status == 'active';
+
+      allow update: if isSignedIn() && (
+        (isOwner(resource.data.sellerId) && 
+          request.resource.data.universityId == resource.data.universityId &&
+          request.resource.data.sellerId == resource.data.sellerId) ||
+        isCampusAdminOf(resource.data.universityId) ||
+        isSuperAdmin()
+      );
+
+      allow delete: if isOwner(resource.data.sellerId) || 
+        isCampusAdminOf(resource.data.universityId) ||
+        isSuperAdmin();
+    }
+
+    // ========== ORDERS ==========
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isCampusAdminOf(resource.data.universityId) ||
+        isSuperAdmin()
+      );
+
+      allow create: if isStudent() &&
+        request.resource.data.buyerId == request.auth.uid &&
+        request.resource.data.universityId == userDoc().universityId;
+
+      allow update: if isSignedIn() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isCampusAdminOf(resource.data.universityId) ||
+        isSuperAdmin()
+      );
+    }
+
+    // ========== BORROW REQUESTS ==========
+    match /borrowRequests/{reqId} {
+      allow read: if isSignedIn() && (
+        resource.data.borrowerId == request.auth.uid ||
+        resource.data.ownerId == request.auth.uid ||
+        isCampusAdminOf(resource.data.universityId) ||
+        isSuperAdmin()
+      );
+
+      allow create: if isStudent() &&
+        request.resource.data.borrowerId == request.auth.uid &&
+        request.resource.data.universityId == userDoc().universityId;
+
+      allow update: if isSignedIn() && (
+        resource.data.borrowerId == request.auth.uid ||
+        resource.data.ownerId == request.auth.uid ||
+        isCampusAdminOf(resource.data.universityId) ||
+        isSuperAdmin()
+      );
+    }
+
+    // ========== WISHLISTS ==========
+    match /wishlists/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // ========== NOTIFICATIONS ==========
+    match /notifications/{notifId} {
+      allow read, update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn(); // System / other users can notify
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // ========== FEEDBACK ==========
+    match /feedback/{fbId} {
+      allow create: if isSignedIn();
+      allow read: if isSuperAdmin() || isCampusAdmin();
+    }
+
+    // ========== REPORTS ==========
+    match /reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read, update: if isSuperAdmin() || isCampusAdmin();
+    }
+
+    // ========== ANNOUNCEMENTS ==========
+    match /announcements/{annId} {
+      allow read: if true;
+      allow create, update, delete: if isCampusAdmin() || isSuperAdmin();
+    }
+
+    // ========== ADMIN ACTIVITY LOG ==========
+    match /adminActivity/{logId} {
+      allow read: if isSuperAdmin();
+      allow create: if isCampusAdmin() || isSuperAdmin();
+    }
+  }
+}

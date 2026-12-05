@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sell an Item — CAMPEESHO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/main.css">
+  <link rel="stylesheet" href="../css/animations.css">
+  <link rel="icon" href="../assets/images/logo.png" type="image/png">
+  <style>
+    .sell-form-card {
+      background: var(--card);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      max-width: 640px;
+      margin: 24px auto;
+    }
+    .image-upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+      background: var(--bg);
+    }
+    .image-upload-zone:hover, .image-upload-zone.dragover {
+      border-color: var(--primary);
+      background: var(--lavender);
+    }
+    .image-previews {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <header class="top-nav">
+    <div class="container">
+      <a href="../index.html" class="nav-logo">
+        <img src="../assets/images/logo.png" alt="CAMPEESHO" height="40">
+      </a>
+      <div style="margin-left:auto;">
+        <a href="../index.html" class="btn btn-ghost btn-sm">← Back to Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="sell-form-card page-enter">
+        <h1 style="margin-bottom:8px;">Sell an Item</h1>
+        <p class="text-muted" style="margin-bottom:28px;">List something for students on your campus. Offline payment only.</p>
+
+        <form id="sellForm">
+          <div class="form-group">
+            <label>Product Images * (up to 5)</label>
+            <div class="image-upload-zone" id="uploadZone">
+              <div style="font-size:2rem;margin-bottom:8px;">📷</div>
+              <p style="font-weight:600;margin-bottom:4px;">Tap or drag images here</p>
+              <p class="text-muted" style="font-size:0.85rem;">JPEG, PNG, WebP · Max 5 MB each</p>
+              <input type="file" id="imageInput" accept="image/*" multiple hidden>
+            </div>
+            <div class="image-previews" id="imagePreviews"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="title">Product Name *</label>
+            <input type="text" id="title" required maxlength="100" placeholder="e.g. Engineering Mathematics Textbook">
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description *</label>
+            <textarea id="description" required rows="4" maxlength="1000" placeholder="Condition details, reason for selling, any defects..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="price">Price (₹) *</label>
+              <input type="number" id="price" required min="1" placeholder="500">
+            </div>
+            <div class="form-group">
+              <label for="category">Category *</label>
+              <select id="category" required>
+                <option value="">Select category</option>
+                <option value="books">Books</option>
+                <option value="electronics">Electronics</option>
+                <option value="mobiles">Mobiles</option>
+                <option value="laptops">Laptops</option>
+                <option value="clothing">Clothing</option>
+                <option value="furniture">Furniture</option>
+                <option value="sports">Sports</option>
+                <option value="stationery">Stationery</option>
+                <option value="hostel">Hostel Essentials</option>
+                <option value="others">Others</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="condition">Condition *</label>
+              <select id="condition" required>
+                <option value="">Select condition</option>
+                <option value="Brand New">Brand New</option>
+                <option value="Like New">Like New</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Used">Used</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:8px;">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;">
+                <input type="checkbox" id="negotiable" style="width:18px;height:18px;">
+                Price is negotiable
+              </label>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+            List Item
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a>
+    <a href="explore.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>Explore</a>
+    <a href="sell.html" class="sell-btn active" aria-label="Sell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></a>
+    <a href="borrow.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Borrow</a>
+    <a href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a>
+  </nav>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script type="module">
+    import { createListing } from '../js/modules/listings.js';
+    import { uploadMultipleImages, createImagePreview, validateImage } from '../js/modules/upload.js';
+    import { showToast, setButtonLoading, initTheme } from '../js/modules/utils.js';
+    import { initAuth, getCurrentUser } from '../js/modules/auth.js';
+
+    initTheme();
+    initAuth();
+
+    let selectedFiles = [];
+
+    const uploadZone = document.getElementById('uploadZone');
+    const imageInput = document.getElementById('imageInput');
+    const previews = document.getElementById('imagePreviews');
+
+    uploadZone.addEventListener('click', () => imageInput.click());
+    
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.classList.add('dragover');
+    });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    imageInput.addEventListener('change', () => handleFiles(imageInput.files));
+
+    function handleFiles(fileList) {
+      const files = Array.from(fileList);
+      if (selectedFiles.length + files.length > 5) {
+        showToast('Maximum 5 images allowed', 'warning');
+        return;
+      }
+      files.forEach(file => {
+        try {
+          validateImage(file);
+          selectedFiles.push(file);
+          previews.appendChild(createImagePreview(file, (f) => {
+            selectedFiles = selectedFiles.filter(x => x !== f);
+          }));
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    document.getElementById('sellForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!getCurrentUser()) {
+        showToast('Please login to sell items', 'warning');
+        setTimeout(() => window.location.href = 'auth/login.html', 1200);
+        return;
+      }
+
+      if (selectedFiles.length === 0) {
+        showToast('Please add at least one product image', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      setButtonLoading(btn, true);
+
+      try {
+        showToast('Uploading images...', 'info');
+        const uploaded = await uploadMultipleImages(selectedFiles);
+        const imageUrls = uploaded.map(u => u.url);
+
+        await createListing({
+          title: document.getElementById('title').value,
+          description: document.getElementById('description').value,
+          price: document.getElementById('price').value,
+          category: document.getElementById('category').value,
+          condition: document.getElementById('condition').value,
+          negotiable: document.getElementById('negotiable').checked,
+          images: imageUrls
+        });
+
+        showToast('Item listed successfully! 🎉', 'success');
+        setTimeout(() => window.location.href = '../index.html', 1500);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Failed to list item. Check Firebase & Cloudinary config.', 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>

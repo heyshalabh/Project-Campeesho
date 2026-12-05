@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — CAMPEESHO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+  <link rel="icon" href="../../assets/images/logo.png" type="image/png">
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  
+  <div class="auth-page">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <a href="../../index.html">
+          <img src="../../assets/images/logo.png" alt="CAMPEESHO" height="48">
+        </a>
+        <p>Your Campus. Your Marketplace.</p>
+      </div>
+
+      <div class="auth-title">
+        <h1>Welcome back</h1>
+        <p>Login to continue shopping on your campus</p>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-role="student">Student</div>
+        <div class="auth-tab" data-role="admin">Campus Admin</div>
+      </div>
+
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" required placeholder="you@university.edu" autocomplete="email">
+          <div class="error-msg">Please enter a valid email</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-toggle">
+            <input type="password" id="password" required placeholder="••••••••" autocomplete="current-password">
+            <button type="button" class="toggle-btn" id="togglePassword" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="auth-links">
+          <a href="forgot-password.html">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+          Login
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p id="signupLink">Don't have an account? <a href="signup.html">Sign up as Student</a></p>
+        <p style="margin-top:8px;font-size:0.8rem;">
+          <a href="admin-signup.html">Register as Campus Admin</a> · 
+          <a href="super-admin.html">Super Admin</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script type="module">
+    import { login } from '../../js/modules/auth.js';
+    import { showToast, setButtonLoading, validateEmail } from '../../js/modules/utils.js';
+    import { initTheme } from '../../js/modules/utils.js';
+
+    initTheme();
+
+    // Tabs
+    document.querySelectorAll('.auth-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const role = tab.dataset.role;
+        const link = document.getElementById('signupLink');
+        if (role === 'admin') {
+          link.innerHTML = `Need access? <a href="admin-signup.html">Register as Campus Admin</a>`;
+        } else {
+          link.innerHTML = `Don't have an account? <a href="signup.html">Sign up as Student</a>`;
+        }
+      });
+    });
+
+    // Password toggle
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+
+    // Form submit
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const btn = document.getElementById('submitBtn');
+
+      if (!validateEmail(email)) {
+        showToast('Please enter a valid email address', 'error');
+        return;
+      }
+
+      setButtonLoading(btn, true);
+      try {
+        const { userData } = await login(email, password);
+        
+        if (userData.role === 'campus_admin_pending') {
+          showToast('Your admin request is still pending approval.', 'warning');
+          setTimeout(() => window.location.href = '../../index.html', 1500);
+        } else if (userData.role === 'campus_admin') {
+          showToast('Welcome, Campus Admin!', 'success');
+          setTimeout(() => window.location.href = '../admin/campus-dashboard.html', 1000);
+        } else if (userData.role === 'super_admin') {
+          showToast('Welcome, Super Admin!', 'success');
+          setTimeout(() => window.location.href = '../admin/super-dashboard.html', 1000);
+        } else {
+          showToast('Welcome back!', 'success');
+          setTimeout(() => window.location.href = '../../index.html', 1000);
+        }
+      } catch (err) {
+        console.error(err);
+        let msg = 'Login failed. Please check your credentials.';
+        if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+          msg = 'Invalid email or password.';
+        } else if (err.message) {
+          msg = err.message;
+        }
+        showToast(msg, 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>

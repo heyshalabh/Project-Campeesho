@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Admin Registration — CAMPEESHO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/main.css">
+  <link rel="stylesheet" href="../../css/animations.css">
+  <link rel="stylesheet" href="../../css/auth.css">
+  <link rel="icon" href="../../assets/images/logo.png" type="image/png">
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+  
+  <div class="auth-page">
+    <div class="auth-card" style="max-width:500px;">
+      <div class="auth-logo">
+        <a href="../../index.html">
+          <img src="../../assets/images/logo.png" alt="CAMPEESHO" height="48">
+        </a>
+      </div>
+
+      <div class="auth-title">
+        <h1>Campus Admin Registration</h1>
+        <p>Register your university to get a dedicated campus marketplace</p>
+      </div>
+
+      <div style="background:var(--lavender);padding:14px 16px;border-radius:12px;margin-bottom:24px;font-size:0.85rem;color:var(--text);">
+        <strong>Approval required:</strong> After submitting, a Super Admin will review your request. You will be notified once approved and can then generate a campus code for your students.
+      </div>
+
+      <form class="auth-form" id="adminSignupForm">
+        <div class="form-group">
+          <label for="fullName">Administrator Full Name *</label>
+          <input type="text" id="fullName" required placeholder="Your full name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Official Email Address *</label>
+          <input type="email" id="email" required placeholder="admin@university.edu">
+        </div>
+
+        <div class="form-group">
+          <label for="mobile">Mobile Number *</label>
+          <input type="tel" id="mobile" required placeholder="10-digit number" maxlength="10">
+        </div>
+
+        <div class="form-group">
+          <label for="universityName">University / College Name *</label>
+          <input type="text" id="universityName" required placeholder="e.g. University Alpha">
+        </div>
+
+        <div class="form-group">
+          <label for="campusAddress">Campus Address *</label>
+          <textarea id="campusAddress" required rows="2" placeholder="Full campus address"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="verificationDetails">Verification Details *</label>
+          <textarea id="verificationDetails" required rows="3" placeholder="Employee ID, designation, official website, or any details that help verify you are authorized to represent the university"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password *</label>
+          <div class="password-toggle">
+            <input type="password" id="password" required minlength="6" placeholder="Min. 6 characters">
+            <button type="button" class="toggle-btn" id="togglePassword" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="submitBtn">
+          Submit Registration Request
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>Already registered? <a href="login.html">Login</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.0/firebase-firestore-compat.js"></script>
+  <script type="module">
+    import { registerCampusAdmin } from '../../js/modules/auth.js';
+    import { showToast, setButtonLoading, validateEmail, validatePhone, initTheme } from '../../js/modules/utils.js';
+
+    initTheme();
+
+    document.getElementById('togglePassword').addEventListener('click', () => {
+      const input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('adminSignupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBtn');
+
+      const data = {
+        fullName: document.getElementById('fullName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        mobile: document.getElementById('mobile').value.trim(),
+        universityName: document.getElementById('universityName').value.trim(),
+        campusAddress: document.getElementById('campusAddress').value.trim(),
+        verificationDetails: document.getElementById('verificationDetails').value.trim(),
+        password: document.getElementById('password').value
+      };
+
+      if (!validateEmail(data.email)) {
+        showToast('Please enter a valid email', 'error');
+        return;
+      }
+      if (!validatePhone(data.mobile)) {
+        showToast('Please enter a valid 10-digit mobile number', 'error');
+        return;
+      }
+
+      setButtonLoading(btn, true);
+      try {
+        await registerCampusAdmin(data);
+        showToast('Registration submitted! Please wait for Super Admin approval.', 'success');
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 2500);
+      } catch (err) {
+        console.error(err);
+        let msg = err.message || 'Registration failed.';
+        if (err.code === 'auth/email-already-in-use') {
+          msg = 'This email is already registered.';
+        }
+        showToast(msg, 'error');
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>
